@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="shortcut icon" href="VaBien_Akademi.jpg" type="image/x-icon">
+
+</head>
+<body>
+    
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restoran ve Yemek Testi - VaBien Akademi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            color: #ffeb3b;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .timer.warning {
+            color: #ff5722;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 5px;
+            text-align: center;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid #4ecdc4;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+        }
+
+        .rule-box {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .question {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .question:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .option.correct {
+            background: linear-gradient(45deg, #4caf50, #66bb6a);
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(45deg, #f44336, #ef5350);
+            border-color: #f44336;
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #ffffff;
+            font-size: 1em;
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-field.correct {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .input-field.incorrect {
+            border-color: #f44336;
+            background: rgba(244, 67, 54, 0.2);
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #ff6b6b;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .submit-btn, .reset-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover, .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff5722);
+        }
+
+        .reset-btn:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .keyboard-shortcuts {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        .turkish-text {
+            color: #ffeb3b;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .score-board {
+                justify-content: center;
+            }
+            
+            .logo {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">VaBien Akademi</div>
+            <h1>Restoran ve Yemek Konuları Testi</h1>
+            <div class="timer" id="timer">⏱️ Süre: 30:00</div>
+            <div class="score-board">
+                <div class="score-item">
+                    <div>Puan</div>
+                    <div id="current-score">0/100</div>
+                </div>
+                <div class="score-item">
+                    <div>İlerleme</div>
+                    <div id="progress">0%</div>
+                </div>
+                <div class="score-item">
+                    <div>Cevaplanan</div>
+                    <div id="answered">0/25</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bölüm 1: Garson İfadeleri -->
+        <div class="section">
+            <h2 class="section-title">🍽️ Bölüm 1: Garson İfadeleri (20 puan)</h2>
+            <div class="rule-box">
+                💡 <strong>Kural:</strong> Garsonlar müşterilere nezaketle davranır ve genellikle "usted" formu kullanır.
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">1. Garson müşteriye "Ne arzularsınız?" diye sorarsa hangi ifadeyi kullanır?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">¿Qué desea?</div>
+                    <div class="option" data-answer="incorrect">¿Qué quieres?</div>
+                    <div class="option" data-answer="incorrect">¿Qué come?</div>
+                    <div class="option" data-answer="incorrect">¿Qué bebe?</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> Resmi ortamlarda "¿Qué desea?" kullanılır (usted formu)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">2. "Ne koyayım?" anlamına gelen garson ifadesi:</div>
+                <input type="text" class="input-field" data-answer="¿qué le pongo?" placeholder="Cevabınızı yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Qué le pongo?" - garsonların sık kullandığı ifade
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">3. Garson tatlı önerirken ne der?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">¿Alguna cosa de postre?</div>
+                    <div class="option" data-answer="incorrect">¿Quiere postre?</div>
+                    <div class="option" data-answer="incorrect">¿Le gusta el postre?</div>
+                    <div class="option" data-answer="incorrect">¿Hay postre?</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Alguna cosa de postre?" - nezaketli öneri şekli
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">4. "İçecek için bir şey?" demek için:</div>
+                <input type="text" class="input-field" data-answer="¿para beber?" placeholder="Cevabınızı yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Para beber?" - içecek teklif ederken kullanılır
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">5. Garson kahve/likör önerirken hangi ifadeyi kullanır?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">¿Algún café / licor?</div>
+                    <div class="option" data-answer="incorrect">¿Quiere café?</div>
+                    <div class="option" data-answer="incorrect">¿Le gusta el café?</div>
+                    <div class="option" data-answer="incorrect">¿Toma café?</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Algún café / licor?" - yemek sonrası nezaketli teklif
+                </div>
+            </div>
+        </div>
+
+        <!-- Bölüm 2: Müşteri İfadeleri -->
+        <div class="section">
+            <h2 class="section-title">👥 Bölüm 2: Müşteri İfadeleri (20 puan)</h2>
+            <div class="rule-box">
+                💡 <strong>Kural:</strong> Müşteriler kibarca sipariş verir ve ihtiyaçlarını belirtir.
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">6. "İlk yemek olarak çorba, ikinci yemek olarak fırında tavuk istiyorum" nasıl söylenir?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">De primero, sopa, y de segundo, pollo al horno</div>
+                    <div class="option" data-answer="incorrect">Primero sopa, segundo pollo</div>
+                    <div class="option" data-answer="incorrect">Quiero sopa y pollo</div>
+                    <div class="option" data-answer="incorrect">Una sopa y un pollo</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "De primero... y de segundo..." menü siparişinde kullanılan yapı
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">7. Menüdeki yemekleri sormak için: "İkinci yemek olarak ne var?"</div>
+                <input type="text" class="input-field" data-answer="¿qué hay de segundo?" placeholder="Cevabınızı yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Qué hay de segundo?" - menü seçeneklerini sormak için
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">8. "Affedersiniz, bana bir su daha koyar mısınız?" nasıl söylenir?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">Perdone, ¿me pone otra agua?</div>
+                    <div class="option" data-answer="incorrect">Disculpe, quiero agua</div>
+                    <div class="option" data-answer="incorrect">Por favor, agua</div>
+                    <div class="option" data-answer="incorrect">¿Hay agua?</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "Perdone, ¿me pone otra agua?" - nezaketli ek isteme şekli
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">9. "Hesap, lütfen" demek için:</div>
+                <input type="text" class="input-field" data-answer="la cuenta, por favor" placeholder="Cevabınızı yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "La cuenta, por favor" - hesap isteme şekli
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">10. "Ne kadar?" / "Size ne kadar borçluyum?" hangi ifadelerle sorulur?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">¿Cuánto es? / ¿Qué le debo?</div>
+                    <div class="option" data-answer="incorrect">¿Cuánto vale? / ¿Cuánto cuesta?</div>
+                    <div class="option" data-answer="incorrect">¿Qué precio? / ¿Cuánto pago?</div>
+                    <div class="option" data-answer="incorrect">¿Cuánto dinero? / ¿Qué total?</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> Restoranda hesap sorarken kullanılan ifadeler
+                </div>
+            </div>
+        </div>
+
+        <!-- Bölüm 3: Yemek Bilgisi -->
+        <div class="section">
+            <h2 class="section-title">🐟 Bölüm 3: Yemek Bilgisi ve Malzemeler (20 puan)</h2>
+            <div class="rule-box">
+                💡 <strong>Kural:</strong> Yemekler hakkında bilgi verirken açık ve anlaşılır cevaplar verin.
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">11. "Merluza nedir?" sorusunun cevabı:</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">Un pescado</div>
+                    <div class="option" data-answer="incorrect">Una carne</div>
+                    <div class="option" data-answer="incorrect">Una verdura</div>
+                    <div class="option" data-answer="incorrect">Una fruta</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> Merluza (mezgit balığı) bir balık türüdür
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">12. Gazpacho'nun içinde ne var? <span class="turkish-text">(Malzemeleri virgülle ayırarak yazın)</span></div>
+                <input type="text" class="input-field" data-answer="tomate, pepino, pimiento, ajo, cebolla, agua, aceite, sal, vinagre, pan" placeholder="Malzemeleri yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> Gazpacho: domates, salatalık, biber, sarımsak, soğan, su, zeytinyağı, tuz, sirke ve ekmek içerir
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">13. "Sangría'da portakal var mı?" sorusuna cevap:</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">Sí, un poco</div>
+                    <div class="option" data-answer="incorrect">No, nada</div>
+                    <div class="option" data-answer="incorrect">Sí, mucho</div>
+                    <div class="option" data-answer="incorrect">No sé</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> Sangría'da az miktarda portakal bulunur
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">14. "Tavuk yanında ne ile geliyor?" sorusu:</div>
+                <input type="text" class="input-field" data-answer="¿el pollo va con acompañamiento?" placeholder="Soruyu yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿El pollo va con acompañamiento?" - garnitür olup olmadığını sormak için
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">15. Yanında gelebilecek garnitürler hangileridir?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">Con patatas / arroz / ensalada / verduras</div>
+                    <div class="option" data-answer="incorrect">Con carne / pescado / pollo</div>
+                    <div class="option" data-answer="incorrect">Con café / té / agua</div>
+                    <div class="option" data-answer="incorrect">Con pan / mantequilla / queso</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> Ana yemeklerin yanında: patates, pirinç, salata veya sebze gelir
+                </div>
+            </div>
+        </div>
+
+        <!-- Bölüm 4: Öğün Zamanları -->
+        <div class="section">
+            <h2 class="section-title">🕐 Bölüm 4: Öğün Zamanları ve Fiiller (20 puan)</h2>
+            <div class="rule-box">
+                💡 <strong>Kural:</strong> Günün öğünleri: desayuno, comida/almuerzo, merienda, cena
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">16. "Kahvaltı" İspanyolca'da ne demek?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">el desayuno</div>
+                    <div class="option" data-answer="incorrect">la comida</div>
+                    <div class="option" data-answer="incorrect">la merienda</div>
+                    <div class="option" data-answer="incorrect">la cena</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "el desayuno" kahvaltı demektir
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">17. "Öğle yemeği yemek" fiili:</div>
+                <input type="text" class="input-field" data-answer="comer|almorzar" placeholder="Fiili yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "comer" veya "almorzar" - ikisi de öğle yemeği yemek anlamında
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">18. "Normalde ne kahvaltı yaparsın?" sorusu:</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">¿Qué desayunas normalmente?</div>
+                    <div class="option" data-answer="incorrect">¿Qué comes normalmente?</div>
+                    <div class="option" data-answer="incorrect">¿Qué cenas normalmente?</div>
+                    <div class="option" data-answer="incorrect">¿Qué meriendas normalmente?</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Qué desayunas normalmente?" - kahvaltı alışkanlığını sormak için
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">19. "Bir çay, bir meyve suyu ve birkaç tost" cevabı:</div>
+                <input type="text" class="input-field" data-answer="un té, un zumo y unas tostadas" placeholder="Cevabı yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "Un té, un zumo y unas tostadas" - tipik kahvaltı cevabı
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">20. "İkindi/atıştırma" zamanı İspanyolca'da:</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">la merienda</div>
+                    <div class="option" data-answer="incorrect">el almuerzo</div>
+                    <div class="option" data-answer="incorrect">la comida</div>
+                    <div class="option" data-answer="incorrect">el desayuno</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "la merienda" öğleden sonra atıştırma zamanıdır
+                </div>
+            </div>
+        </div>
+
+        <!-- Bölüm 5: PONER ve TRAER Fiilleri -->
+        <div class="section">
+            <h2 class="section-title">📝 Bölüm 5: PONER ve TRAER Fiilleri (20 puan)</h2>
+            <div class="rule-box">
+                💡 <strong>Kural:</strong> PONER (koymak): pongo, pones, pone... TRAER (getirmek): traigo, traes, trae...
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">21. "Ben koyarım" nasıl çevrilir?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">yo pongo</div>
+                    <div class="option" data-answer="incorrect">yo pones</div>
+                    <div class="option" data-answer="incorrect">yo pone</div>
+                    <div class="option" data-answer="incorrect">yo ponemos</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> PONER fiilinin 1. tekil şahsı: "yo pongo"
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">22. "Sen getirirsin" çevirisi:</div>
+                <input type="text" class="input-field" data-answer="tú traes" placeholder="Çeviriyi yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> TRAER fiilinin 2. tekil şahsı: "tú traes"
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">23. "¿Qué le pongo?" cümlesinin anlamı:</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">Size ne koyayım?</div>
+                    <div class="option" data-answer="incorrect">Size ne getireyim?</div>
+                    <div class="option" data-answer="incorrect">Ne istiyorsunuz?</div>
+                    <div class="option" data-answer="incorrect">Ne arıyorsunuz?</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Qué le pongo?" - garsonların sık kullandığı "Size ne koyayım?" ifadesi
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">24. "Bana menüyü getirir misiniz, lütfen?" cümlesi:</div>
+                <input type="text" class="input-field" data-answer="¿me trae la carta, por favor?" placeholder="Cümleyi yazın">
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "¿Me trae la carta, por favor?" - menü isteme şekli
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">25. "Bir kahve ve bir kruvasan" müşteri cevabı:</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">Un café y un cruasán</div>
+                    <div class="option" data-answer="incorrect">El café y el cruasán</div>
+                    <div class="option" data-answer="incorrect">Café y cruasán</div>
+                    <div class="option" data-answer="incorrect">Los cafés y los cruasanes</div>
+                </div>
+                <div class="explanation">
+                    <strong>Açıklama:</strong> "Un café y un cruasán" - belirsiz artikel kullanılır
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <button class="submit-btn" onclick="checkAnswers()">Cevapları Kontrol Et</button>
+            <button class="reset-btn" onclick="resetTest()">Testi Sıfırla</button>
+            
+            <div class="results" id="results" style="display: none;">
+                <h3>Test Sonuçları</h3>
+                <div id="final-score"></div>
+                <div id="section-scores"></div>
+                <div id="recommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="keyboard-shortcuts">
+        <div><strong>Kısayollar:</strong></div>
+        <div>Ctrl+Enter: Kontrol Et</div>
+        <div>Ctrl+R: Sıfırla</div>
+    </div>
+
+    <script>
+        // Timer functionality
+        let timeLeft = 30 * 60; // 30 minutes in seconds
+        let timerInterval;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft === 5 * 60) { // 5 minutes warning
+                    showNotification("⚠️ 5 dakika kaldı!", "warning");
+                }
+                
+                if (timeLeft === 60) { // 1 minute warning
+                    showNotification("🚨 Sadece 1 dakika!", "danger");
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmit();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = `⏱️ Süre: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 5 * 60) {
+                timerElement.classList.add('warning');
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'warning' ? '#ff9800' : '#f44336'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                font-weight: bold;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Test functionality
+        let userAnswers = {};
+
+        // Initialize test
+        document.addEventListener('DOMContentLoaded', () => {
+            startTimer();
+            setupEventListeners();
+            updateProgress();
+        });
+
+        function setupEventListeners() {
+            // Multiple choice options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', handleOptionClick);
+            });
+
+            // Input fields
+            document.querySelectorAll('.input-field').forEach(input => {
+                input.addEventListener('input', handleInputChange);
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    checkAnswers();
+                } else if (e.ctrlKey && e.key === 'r') {
+                    e.preventDefault();
+                    resetTest();
+                }
+            });
+        }
+
+        function handleOptionClick(e) {
+            const option = e.target;
+            const question = option.closest('.question');
+            const questionId = Array.from(document.querySelectorAll('.question')).indexOf(question);
+            
+            // Remove previous selection
+            question.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            
+            // Add current selection
+            option.classList.add('selected');
+            
+            // Store answer
+            userAnswers[questionId] = option.dataset.answer;
+            updateProgress();
+        }
+
+        function handleInputChange(e) {
+            const input = e.target;
+            const question = input.closest('.question');
+            const questionId = Array.from(document.querySelectorAll('.question')).indexOf(question);
+            
+            userAnswers[questionId] = input.value.trim().toLowerCase();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const totalQuestions = 25;
+            const answeredCount = Object.keys(userAnswers).length;
+            const progressPercentage = Math.round((answeredCount / totalQuestions) * 100);
+            
+            document.getElementById('answered').textContent = `${answeredCount}/${totalQuestions}`;
+            document.getElementById('progress').textContent = `${progressPercentage}%`;
+        }
+
+        function checkAnswers() {
+            clearInterval(timerInterval);
+            
+            let totalScore = 0;
+            let sectionScores = [0, 0, 0, 0, 0]; // Five sections
+            const questions = document.querySelectorAll('.question');
+            
+            questions.forEach((question, index) => {
+                const points = parseInt(question.dataset.points);
+                const sectionIndex = Math.floor(index / 5); // 5 questions per section
+                let isCorrect = false;
+                
+                // Check multiple choice
+                const selectedOption = question.querySelector('.option.selected');
+                if (selectedOption) {
+                    isCorrect = selectedOption.dataset.answer === 'correct';
+                    
+                    // Style all options
+                    question.querySelectorAll('.option').forEach(opt => {
+                        if (opt.dataset.answer === 'correct') {
+                            opt.classList.add('correct');
+                        } else if (opt.classList.contains('selected') && opt.dataset.answer === 'incorrect') {
+                            opt.classList.add('incorrect');
+                        }
+                    });
+                }
+                
+                // Check input fields
+                const inputField = question.querySelector('.input-field');
+                if (inputField) {
+                    const correctAnswer = inputField.dataset.answer.toLowerCase();
+                    const userAnswer = inputField.value.trim().toLowerCase();
+                    
+                    // Handle multiple possible correct answers (separated by |)
+                    const possibleAnswers = correctAnswer.split('|');
+                    isCorrect = possibleAnswers.some(answer => {
+                        // Check if user answer contains all essential words
+                        const userWords = userAnswer.split(/\s+|,\s*/);
+                        const answerWords = answer.split(/\s+|,\s*/);
+                        
+                        if (answerWords.length <= 3) {
+                            // For short answers, exact match
+                            return userAnswer === answer;
+                        } else {
+                            // For long answers (like ingredients), check if most words are present
+                            const matchedWords = answerWords.filter(word => 
+                                userWords.some(userWord => 
+                                    userWord.includes(word) || word.includes(userWord)
+                                )
+                            );
+                            return matchedWords.length >= answerWords.length * 0.7; // 70% match
+                        }
+                    });
+                    
+                    inputField.classList.add(isCorrect ? 'correct' : 'incorrect');
+                }
+                
+                if (isCorrect) {
+                    totalScore += points;
+                    sectionScores[sectionIndex] += points;
+                }
+                
+                // Show explanation
+                const explanation = question.querySelector('.explanation');
+                if (explanation) {
+                    explanation.classList.add('show');
+                }
+            });
+            
+            // Update display
+            document.getElementById('current-score').textContent = `${totalScore}/96`;
+            
+            // Show results
+            showResults(totalScore, sectionScores);
+        }
+
+        function showResults(totalScore, sectionScores) {
+            const resultsDiv = document.getElementById('results');
+            const finalScoreDiv = document.getElementById('final-score');
+            const sectionScoresDiv = document.getElementById('section-scores');
+            const recommendationsDiv = document.getElementById('recommendations');
+            
+            // Final score with color coding
+            let scoreColor = totalScore >= 85 ? '#4caf50' : totalScore >= 70 ? '#ff9800' : '#f44336';
+            finalScoreDiv.innerHTML = `
+                <h2 style="color: ${scoreColor}; margin: 15px 0;">
+                    Final Puan: ${totalScore}/100 (${Math.round(totalScore)}%)
+                </h2>
+            `;
+            
+            // Section scores
+            const sectionNames = [
+                'Garson İfadeleri (20p)',
+                'Müşteri İfadeleri (20p)', 
+                'Yemek Bilgisi (20p)',
+                'Öğün Zamanları (20p)',
+                'PONER ve TRAER (20p)'
+            ];
+            
+            const maxScores = [20, 20, 20, 20, 20];
+            
+            let sectionHtml = '<h4>Bölüm Puanları:</h4>';
+            sectionScores.forEach((score, index) => {
+                const percentage = Math.round((score / maxScores[index]) * 100);
+                sectionHtml += `
+                    <div style="margin: 10px 0; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                        ${sectionNames[index]}: ${score}/${maxScores[index]} (${percentage}%)
+                    </div>
+                `;
+            });
+            sectionScoresDiv.innerHTML = sectionHtml;
+            
+            // Recommendations
+            let recommendations = [];
+            if (totalScore >= 90) {
+                recommendations.push('🎉 Mükemmel! Restoran konuşmalarında ustasınız.');
+            } else if (totalScore >= 80) {
+                recommendations.push('👍 Çok iyi. Sadece ufak detayları gözden geçirin.');
+            } else if (totalScore >= 70) {
+                recommendations.push('📚 İyi bir performans. Daha fazla pratik yapın.');
+            } else {
+                recommendations.push('📖 Restoran konuşmalarını daha çok çalışmalısınız.');
+            }
+            
+            sectionScores.forEach((score, index) => {
+                const percentage = (score / maxScores[index]) * 100;
+                if (percentage < 70) {
+                    recommendations.push(`⚠️ Güçlendirin: ${sectionNames[index]}`);
+                }
+            });
+            
+            recommendationsDiv.innerHTML = `
+                <h4>Öneriler:</h4>
+                ${recommendations.map(rec => `<div style="margin: 5px 0;">${rec}</div>`).join('')}
+            `;
+            
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function autoSubmit() {
+            showNotification('⏰ Süre bitti! Cevaplar gönderiliyor...', 'danger');
+            setTimeout(() => {
+                checkAnswers();
+            }, 2000);
+        }
+
+        function resetTest() {
+            if (confirm('Testi sıfırlamak istediğinizden emin misiniz? Tüm cevaplar kaybolacak.')) {
+                location.reload();
+            }
+        }
+
+        // Add some CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
